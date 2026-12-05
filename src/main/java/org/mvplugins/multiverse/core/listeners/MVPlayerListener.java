@@ -161,8 +161,8 @@ final class MVPlayerListener implements CoreListener {
                     handleFoliaRespawn(player, deathWorldName);
                 },
                 () -> respawnWatchers.remove(playerId),
-                1L,
-                1L
+                2L,
+                5L
         );
         respawnWatchers.put(playerId, handle);
     }
@@ -226,6 +226,10 @@ final class MVPlayerListener implements CoreListener {
     @DefaultEventPriority(EventPriority.LOW)
     void playerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
+        FoliaScheduler.TaskHandle watcher = respawnWatchers.remove(player.getUniqueId());
+        if (watcher != null) {
+            watcher.cancel();
+        }
         LoadedMultiverseWorld mvWorld = getWorldManager().getLoadedWorld(player.getWorld()).getOrNull();
         if (mvWorld == null) {
             Logging.finer("Player '%s' died in a world that is not managed by Multiverse.", player.getName());

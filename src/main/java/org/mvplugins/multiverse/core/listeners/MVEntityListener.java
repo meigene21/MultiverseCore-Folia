@@ -162,6 +162,9 @@ final class MVEntityListener implements CoreListener {
     void chunkLoad(ChunkLoadEvent event) {
         worldManager.getLoadedWorld(event.getWorld())
                 .peek(world -> {
+                    if (!world.getEntitySpawnConfig().hasAnyRestrictions()) {
+                        return;
+                    }
                     long count = Arrays.stream(event.getChunk().getEntities())
                             .filter(entity -> !(entity instanceof Player))
                             .filter(entity -> !isAlwaysAllowedSpawnReason(EntityCompatibility.getEntitySpawnReason(entity)))

@@ -12,9 +12,9 @@ import org.mvplugins.multiverse.core.config.CoreConfig;
 import org.mvplugins.multiverse.core.utils.StringFormatter;
 import org.mvplugins.multiverse.core.world.MultiverseWorld;
 
-import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class EntitySpawnConfig {
 
@@ -49,6 +49,15 @@ public final class EntitySpawnConfig {
         return shouldAllowSpawn(entity.getType());
     }
 
+    public boolean hasAnyRestrictions() {
+        for (SpawnCategoryConfig cfg : spawnCategoriesConfig.values()) {
+            if (!cfg.isSpawn() || !cfg.getExceptions().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void applyConfigToWorld() {
         for (SpawnCategory category : SpawnCategory.values()) {
             getSpawnCategoryConfig(category).applyConfigToWorld();
@@ -76,7 +85,7 @@ public final class EntitySpawnConfig {
             @NotNull CoreConfig config,
             @NotNull ConfigurationSection section
     ) {
-        Map<SpawnCategory, SpawnCategoryConfig> spawnCategoriesConfig = new LinkedHashMap<>();
+        Map<SpawnCategory, SpawnCategoryConfig> spawnCategoriesConfig = new ConcurrentHashMap<>();
         Map<String, Object> existingCategories = section.getValues(false);
         for (SpawnCategory category : SpawnCategory.values()) {
             Object value = existingCategories.get(category.toString().toLowerCase(Locale.ENGLISH));
